@@ -15,7 +15,7 @@ function plPinOyna(x){var d=document.getElementById('plpin');if(!d){d=document.c
   plCall('ping',[],v).then(function(x){localStorage.setItem('pl_pin',v);localStorage.setItem('pl_xodim',x||'');location.reload()},function(e){document.getElementById('plpe').textContent=e.message||e})};
  document.getElementById('plpb').onclick=go;document.getElementById('plpi').onkeydown=function(e){if(e.key=='Enter')go()}}
  d.style.display='flex';document.getElementById('plpe').textContent=x||''}
-function plCall(fn,args,pin){return fetch(PL_API,{method:'POST',body:JSON.stringify({pin:pin||localStorage.getItem('pl_pin')||'',fn:fn,args:args})})
+function plCall(fn,args,pin){if(!pin&&!localStorage.getItem('pl_pin')){plPinOyna('');return Promise.reject(new Error('PIN kiritilmagan'))}return fetch(PL_API,{method:'POST',body:JSON.stringify({pin:pin||localStorage.getItem('pl_pin')||'',fn:fn,args:args})})
  .then(function(r){return r.json()}).then(function(j){if(j.ok)return j.r;if(j.pin&&!pin){localStorage.removeItem('pl_pin');plPinOyna(j.xato)}throw new Error(j.xato)})}
 function plRun(s,f){var o={withSuccessHandler:function(h){return plRun(h,f)},withFailureHandler:function(h){return plRun(s,h)}};
  ["plBekor", "plOldingi", "plOmbor", "plOmborRoyxat", "plOmborSaqla", "plOxirgilar", "plRoyxatlar", "plSaqla", "plTekshir", "plTopish"].forEach(function(n){o[n]=function(){var a=[].slice.call(arguments);plCall(n,a).then(function(r){s&&s(r)},function(e){f&&f(e)})}});return o}
