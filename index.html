@@ -10,20 +10,20 @@
 <script>
 var PL_API='https://script.google.com/macros/s/AKfycbzsmDYgIKL2YsMlzuHnXTQT6voozKJDEIpe9KzREVzlJaVV8TyVFt-OzraL43FqCXM/exec';
 function plPinOyna(x){var d=document.getElementById('plpin');if(!d){d=document.createElement('div');d.id='plpin';
- d.innerHTML='<div class="bx"><h3>Water tech: kirish</h3><input id="plpi" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><button id="plpb">Kirish</button><div class="er" id="plpe"></div></div>';
- document.body.appendChild(d);var go=function(){var v=document.getElementById('plpi').value.trim();if(!v)return;document.getElementById('plpe').textContent='Tekshirilmoqda...';
-  plCall('ping',[],v).then(function(x){localStorage.setItem('pl_pin',v);localStorage.setItem('pl_xodim',x||'');location.reload()},function(e){document.getElementById('plpe').textContent=e.message||e})};
+ d.innerHTML='<div class="bx"><h3>Water tech: kirish</h3><input id="plpn" type="text" autocomplete="off" placeholder="Ism familiya" style="letter-spacing:0;font-size:18px;margin-bottom:10px"><input id="plpi" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><button id="plpb">Kirish</button><div class="er" id="plpe"></div></div>';
+ document.body.appendChild(d);var go=function(){var v=document.getElementById('plpi').value.trim(),nn=document.getElementById('plpn').value.trim();if(!v||!nn){document.getElementById('plpe').textContent='Ism va PIN kiriting';return}document.getElementById('plpe').textContent='Tekshirilmoqda...';
+  plCall('ping',[],v,nn).then(function(x){localStorage.setItem('pl_pin',v);localStorage.setItem('pl_ism',nn);localStorage.setItem('pl_xodim',x||'');location.reload()},function(e){document.getElementById('plpe').textContent=e.message||e})};
  document.getElementById('plpb').onclick=go;document.getElementById('plpi').onkeydown=function(e){if(e.key=='Enter')go()}}
  d.style.display='flex';document.getElementById('plpe').textContent=x||''}
-function plCall(fn,args,pin){if(!pin&&!localStorage.getItem('pl_pin')){plPinOyna('');return Promise.reject(new Error('PIN kiritilmagan'))}return fetch(PL_API,{method:'POST',body:JSON.stringify({pin:pin||localStorage.getItem('pl_pin')||'',fn:fn,args:args})})
- .then(function(r){return r.json()}).then(function(j){if(j.ok)return j.r;if(j.pin&&!pin){localStorage.removeItem('pl_pin');plPinOyna(j.xato)}throw new Error(j.xato)})}
+function plCall(fn,args,pin,ism){if(!pin&&!localStorage.getItem('pl_pin')){plPinOyna('');return Promise.reject(new Error('PIN kiritilmagan'))}return fetch(PL_API,{method:'POST',body:JSON.stringify({pin:pin||localStorage.getItem('pl_pin')||'',ism:ism||localStorage.getItem('pl_ism')||'',fn:fn,args:args})})
+ .then(function(r){return r.json()}).then(function(j){if(j.ok)return j.r;if(j.pin&&!pin){localStorage.removeItem('pl_pin');localStorage.removeItem('pl_ism');plPinOyna(j.xato)}throw new Error(j.xato)})}
 function plRun(s,f){var o={withSuccessHandler:function(h){return plRun(h,f)},withFailureHandler:function(h){return plRun(s,h)}};
  ["plBekor", "plOldingi", "plOmbor", "plOmborRoyxat", "plOmborSaqla", "plOxirgilar", "plRoyxatlar", "plSaqla", "plTekshir", "plTopish"].forEach(function(n){o[n]=function(){var a=[].slice.call(arguments);plCall(n,a).then(function(r){s&&s(r)},function(e){f&&f(e)})}});return o}
 window.google={script:{run:plRun()}};
 document.addEventListener('DOMContentLoaded',function(){if(!localStorage.getItem('pl_pin')){plPinOyna('');return}
  var h=document.querySelector('header');if(h){var b=document.createElement('button');b.textContent=(localStorage.getItem('pl_xodim')||'Xodim')+' · Chiqish';
  b.style.cssText='margin-left:12px;border:1px solid #9fb3c3;background:#fff;border-radius:6px;padding:6px 10px;font-size:13px;color:#13294b;cursor:pointer';
- b.onclick=function(){localStorage.removeItem('pl_pin');localStorage.removeItem('pl_xodim');location.reload()};h.appendChild(b)}});
+ b.onclick=function(){localStorage.removeItem('pl_pin');localStorage.removeItem('pl_ism');localStorage.removeItem('pl_xodim');location.reload()};h.appendChild(b)}});
 </script>
 
 <style>
