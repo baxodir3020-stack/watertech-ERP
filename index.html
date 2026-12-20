@@ -13,11 +13,11 @@ var PL_API='https://script.google.com/macros/s/AKfycbzsmDYgIKL2YsMlzuHnXTQT6vooz
 function plPinOyna(x){var d=document.getElementById('plpin');if(!d){d=document.createElement('div');d.id='plpin';
  d.innerHTML='<div class="bx"><h3>Water tech: kirish</h3><input id="plpn" type="text" autocomplete="off" placeholder="Ism familiya" style="letter-spacing:0;font-size:18px;margin-bottom:10px"><input id="plpi" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><select id="plpbo"><option value="">Bo\'limni tanlang</option><option value="ich">Ishlab chiqarish</option><option value="tm">Tayyor mahsulot ombori</option><option value="xa">Xomashyo ombori</option><option value="dr">Drobilka ombori</option><option value="all">Hammasi</option></select><button id="plpb">Kirish</button><div class="er" id="plpe"></div></div>';
  document.body.appendChild(d);var go=function(){var v=document.getElementById('plpi').value.trim(),nn=document.getElementById('plpn').value.trim(),bo=document.getElementById('plpbo').value;if(!v||!nn||!bo){document.getElementById('plpe').textContent='Ism, PIN va bo\'limni kiriting';return}document.getElementById('plpe').textContent='Tekshirilmoqda...';
-  plCall('ping',[],v,nn,bo).then(function(x){localStorage.setItem('pl_pin',v);localStorage.setItem('pl_ism',nn);localStorage.setItem('pl_bolim',bo);localStorage.setItem('pl_xodim',x&&x.ism||'');localStorage.removeItem('pl_of');location.reload()},function(e){document.getElementById('plpe').textContent=e.message||e})};
+  plCall('ping',[],v,nn,bo).then(function(x){localStorage.setItem('pl_pin',v);localStorage.setItem('pl_ism',nn);localStorage.setItem('pl_bolim',bo);localStorage.setItem('pl_tz',x&&x.tz?'1':'0');localStorage.setItem('pl_xodim',x&&x.ism||'');localStorage.removeItem('pl_of');location.reload()},function(e){document.getElementById('plpe').textContent=e.message||e})};
  document.getElementById('plpb').onclick=go;document.getElementById('plpi').onkeydown=function(e){if(e.key=='Enter')go()}}
  d.style.display='flex';document.getElementById('plpe').textContent=x||''}
 function plCall(fn,args,pin,ism,bo){if(!pin&&!(localStorage.getItem('pl_pin')&&localStorage.getItem('pl_bolim'))){plPinOyna('');return Promise.reject(new Error('PIN kiritilmagan'))}return fetch(PL_API,{method:'POST',body:JSON.stringify({pin:pin||localStorage.getItem('pl_pin')||'',ism:ism||localStorage.getItem('pl_ism')||'',bolim:bo||localStorage.getItem('pl_bolim')||'',fn:fn,args:args})})
- .then(function(r){return r.json()}).then(function(j){if(j.ok)return j.r;if(j.pin&&!pin){localStorage.removeItem('pl_pin');localStorage.removeItem('pl_ism');localStorage.removeItem('pl_bolim');plPinOyna(j.xato)}throw new Error(j.xato)})}
+ .then(function(r){return r.json()}).then(function(j){if(j.ok)return j.r;if(j.pin&&!pin){localStorage.removeItem('pl_pin');localStorage.removeItem('pl_ism');localStorage.removeItem('pl_bolim');localStorage.removeItem('pl_tz');plPinOyna(j.xato)}throw new Error(j.xato)})}
 function plRun(s,f){var o={withSuccessHandler:function(h){return plRun(h,f)},withFailureHandler:function(h){return plRun(s,h)}};
  ["plBekor", "plOldingi", "plOmbor", "plOmborRoyxat", "plOmborSaqla", "plOxirgilar", "plRoyxatlar", "plSaqla", "plTekshir", "plTopish"].forEach(function(n){o[n]=function(){var a=[].slice.call(arguments);plCall(n,a).then(function(r){s&&s(r)},function(e){f&&f(e)})}});return o}
 window.google={script:{run:plRun()}};
@@ -25,7 +25,7 @@ var PLBN={ich:'Ishlab chiqarish',tm:'Tayyor mahsulot ombori',xa:'Xomashyo ombori
 document.addEventListener('DOMContentLoaded',function(){if(!localStorage.getItem('pl_pin')||!localStorage.getItem('pl_bolim')){plPinOyna('');return}
  var h=document.querySelector('header');if(h){var b=document.createElement('button');b.textContent=(localStorage.getItem('pl_xodim')||'Xodim')+' · '+(PLBN[localStorage.getItem('pl_bolim')]||'')+' · Chiqish';
  b.style.cssText='margin-left:12px;border:1px solid #9fb3c3;background:#fff;border-radius:6px;padding:6px 10px;font-size:13px;color:#13294b;cursor:pointer';
- b.onclick=function(){localStorage.removeItem('pl_pin');localStorage.removeItem('pl_ism');localStorage.removeItem('pl_bolim');localStorage.removeItem('pl_of');localStorage.removeItem('pl_xodim');location.reload()};h.appendChild(b)}});
+ b.onclick=function(){localStorage.removeItem('pl_pin');localStorage.removeItem('pl_ism');localStorage.removeItem('pl_bolim');localStorage.removeItem('pl_tz');localStorage.removeItem('pl_of');localStorage.removeItem('pl_xodim');location.reload()};h.appendChild(b)}});
 </script>
 
 <style>
@@ -283,6 +283,7 @@ function goLine(l){var v=+localStorage.getItem('pl_openV_L'+l)||0;showLine(l);if
 function orqaga(){localStorage.removeItem('pl_openV_L'+cur.l);showLine(cur.l)}
 var posT=null;window.addEventListener('scroll',function(){if(!cur.v||!d)return;clearTimeout(posT);var l=cur.l,v=cur.v,y=Math.round(window.scrollY);posT=setTimeout(function(){localStorage.setItem(pk(l,v),y)},150)},{passive:true});
 var PLB=localStorage.getItem('pl_bolim')||'all',PLG={t:'tm',x:'xa',d:'dr'};
+var PLTZ=!localStorage.getItem('pl_bolim')||localStorage.getItem('pl_tz')=='1';
 function bOk(c){return PLB=='all'||PLB==c}function omOk(t){return bOk(PLG[OG(t)])}function omAny(){return bOk('tm')||bOk('xa')||bOk('dr')}
 var navBo=localStorage.getItem('pl_navBo')!=='0',navOp=0,navOm=false,omG=-1,OM=JSON.parse(localStorage.getItem('pl_ombor')||'null');
 function omYukla(){google.script.run.withSuccessHandler(function(r){OM=r;localStorage.setItem('pl_ombor',JSON.stringify(r));navR()}).withFailureHandler(function(){if(!OM){OM=[];navR()}}).plOmbor()}
@@ -319,7 +320,8 @@ function showLine(l){if(!bOk('ich'))return;omYop();cur={l:l,v:null};d=null;local
   if(x&&(x.mahsulot||x.ogirlik.some(function(a){return a!==''}))){var n=x.ogirlik.filter(function(a){return num(a)>0}).length;
    h+='<div class="card draft" onclick="openV('+v+')"><b>'+v+'-varaq</b><span>'+esc(x.mahsulot||'mahsulot tanlanmagan')+'</span><small>'+(x.tuzatish?'Tuzatish №'+x.tuzatish+' · ':'')+esc(x.xodim)+' · '+n+' ta tortildi · davom ettirish</small></div>';
   }else h+='<div class="card" onclick="openV('+v+')"><b>'+v+'-varaq</b><small>Bo\'sh varaq. Bosing va to\'ldiring</small></div>';}
- $('#m').innerHTML=h+'</div>';window.scrollTo(0,0)}
+ h+='</div>';if(PLTZ)h+='<div class="bar" style="margin-top:16px"><button class="btn r" onclick="tzOch()">Xato yozuvni tuzatish</button></div>';
+ $('#m').innerHTML=h;window.scrollTo(0,0)}
 
 /* Xato yozuvni tuzatish */
 var TZ=null;
