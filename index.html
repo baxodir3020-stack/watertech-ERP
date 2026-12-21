@@ -310,6 +310,7 @@ function smenaNow(){var h=new Date().getHours();return h>=8&&h<20?'1-Den':'2-Noc
 function blank(){var t=localStorage.getItem('pl_turi_L'+cur.l)||'truba';return{turi:t,sana:today(),smena:smenaNow(),stanok:localStorage.getItem('pl_stanok_L'+cur.l)||'',xodim:'',mahsulot:'',kod:'',rang:'',
  upakdagi:'',uzunlik:'',qopNomi:'',qopKg:'',dona:'',salafandagi:'',qadoq:'Korobka',korobkadagi:'',birDonaGr:'',paketNomi:'',paketKg:'',paketSoni:'',tashqiFoiz:100,
  ogirlik:new Array(30).fill(''),vaqtlar:[],boshlash:'',boshlashTs:0,tugash:'',tugashTs:0,brak:'',standartBrak:'',shnek:'',birSoatda:'',soat:'',toxtash:[{minut:'',sabab:''}],xomashyo:[],qoshimcha:[],izoh:'',ref:null}}
+function stL(T){var B=L.toxtashBo||{};return (L.toxtash||[]).filter(function(x){var b=B[x];return !b||b=='Ikkalasi'||b==(T?'Truba':'Fiting')})}
 function R(){var r=d&&d.ref||{};return{olchov:L.olchov,ostatka:L.ostatka,plan:r.plan,normaKg:r.normaKg}}
 function f(x,p){return x===''||x==null||!isFinite(x)?'—':(p?Math.round(x*1000)/10+'%':String(Math.round(x*100)/100).replace('.',','))}
 
@@ -401,7 +402,7 @@ function render(){if(d.xomashyo&&d.xomashyo.length){d.xomashyo=[];store()}var T=
    tile('jamiOgirlik','Jami og\'irlik (kg)')+tile('korobkaSoni',K+' soni')+tile('salafanSoni','Salafan soni umumiy')+tile('qoshJami','Qo\'shimcha jami (kg)')+
    tile('sof','Sof tayyor mahsulot og\'irligi (kg)')+tile('birGr','1 ta fiting og\'irligi (g)')+tile('jamiChiq','Jami chiqargani (kg)')+tile('soat','Nechi soat ishlagani')+tile('normaKg','Norma mahsulot og\'irligi (kg)'))+
   '</div></div>';
- h+='<div class="box"><h3>To\'xtashlar</h3><div class="lines st" id="st">'+d.toxtash.map(function(s,i){return '<div><input inputmode="numeric" placeholder="minut" data-st="'+i+'" data-f="minut" value="'+esc(s.minut)+'"><select data-st="'+i+'" data-f="sabab">'+opts(L.toxtash,s.sabab,'Sababi')+'</select><button class="x" data-xst="'+i+'">×</button></div>'}).join('')+
+ h+='<div class="box"><h3>To\'xtashlar</h3><div class="lines st" id="st">'+d.toxtash.map(function(s,i){return '<div><input inputmode="numeric" placeholder="minut" data-st="'+i+'" data-f="minut" value="'+esc(s.minut)+'"><select data-st="'+i+'" data-f="sabab">'+opts(stL(T),s.sabab,'Sababi')+'</select><button class="x" data-xst="'+i+'">×</button></div>'}).join('')+
   '</div><button class="btn o" id="addst">+ To\'xtash</button></div>';
  h+='<div class="box"><h3>Qo\'shimcha mahsulot</h3><div class="lines qs" id="qs"><div class="hd"><span>Qo\'shimcha mahsulot nomi</span><span>Og\'irligi (kg)</span><span>Soni</span><span>Jami og\'irligi (kg)</span><span></span></div>'+
   '<div><div class="ro" data-qa="0n"></div><div class="ro" data-qa="0k"></div><div class="ro" data-qa="0s"></div><div class="out" data-qa="0j">—</div><span></span></div>'+
