@@ -217,9 +217,10 @@ function plCalc(d, R) {
   o.std = ''; o.stdOut = [];
   if (stdBir !== '' && stdBir > 0 && stdSoni > 0) {
     var ek = stdBir * stdSoni + Z(d.qopKg) + (!T && d.paketNomi && Z(d.salafandagi) ? Z(d.paketKg) * Math.ceil(stdSoni / Z(d.salafandagi)) : 0);
-    o.std = { kutilgan: ek, min: ek - 0.2, max: ek + 0.2 };
+    var tol = T ? 0.2 : 0.05;   // truba ±200 g, fiting ±50 g
+    o.std = { kutilgan: ek, min: ek - tol, max: ek + tol };
     (d.ogirlik || []).forEach(function (x, i) { var n = N(x); if (n !== '' && n > 0 && (n < o.std.min || n > o.std.max)) o.stdOut.push(i); });
-    if (o.stdOut.length) o.ogoh.push("Standart og'irlikdan chiqqan: " + o.stdOut.map(function (i) { return '№' + (i + 1) + ' (' + rr(N(d.ogirlik[i])) + ' kg)'; }).join(', ') + '. Standart: ' + rr(ek) + ' kg ±200 g');
+    if (o.stdOut.length) o.ogoh.push("Standart og'irlikdan chiqqan: " + o.stdOut.map(function (i) { return '№' + (i + 1) + ' (' + rr(N(d.ogirlik[i])) + ' kg)'; }).join(', ') + '. Standart: ' + rr(ek) + ' kg ±' + (T ? 200 : 50) + ' g');
   }
   var tash = N(d.tashqiFoiz) === '' ? 100 : N(d.tashqiFoiz);
   o.tashqi = T ? tash : ''; o.ichki = T ? 100 - tash : '';  // B7 = 100-B6
