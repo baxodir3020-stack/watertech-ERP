@@ -25,7 +25,7 @@ function plPinOyna(x){var d=document.getElementById('plpin');if(!d){d=document.c
 function plCall(fn,args,pin,ism,bo){if(!pin&&!(localStorage.getItem('pl_pin')&&localStorage.getItem('pl_bolim'))){plPinOyna('');return Promise.reject(new Error('PIN kiritilmagan'))}return fetch(PL_API,{method:'POST',body:JSON.stringify({pin:pin||localStorage.getItem('pl_pin')||'',ism:ism||localStorage.getItem('pl_ism')||'',bolim:bo||localStorage.getItem('pl_bolim')||'',fn:fn,args:args})})
  .then(function(r){return r.json()}).then(function(j){if(j.ok)return j.r;if(j.pin&&!pin){localStorage.removeItem('pl_pin');localStorage.removeItem('pl_ism');localStorage.removeItem('pl_bolim');localStorage.removeItem('pl_tz');plPinOyna(j.xato)}throw new Error(j.xato)})}
 function plRun(s,f){var o={withSuccessHandler:function(h){return plRun(h,f)},withFailureHandler:function(h){return plRun(s,h)}};
- ["plBekor", "plOldingi", "plOmbor", "plOmborRoyxat", "plOmborSaqla", "plOxirgilar", "plRoyxatlar", "plSaqla", "plTekshir", "plTopish"].forEach(function(n){o[n]=function(){var a=[].slice.call(arguments);plCall(n,a).then(function(r){s&&s(r)},function(e){f&&f(e)})}});return o}
+ ["plBekor", "plOldingi", "plOmbor", "plOmborRoyxat", "plOmborSaqla", "plOxirgilar", "plRoyxatlar", "plSaqla", "plTekshir", "plTopish", "plHisobot", "plHisobotOch"].forEach(function(n){o[n]=function(){var a=[].slice.call(arguments);plCall(n,a).then(function(r){s&&s(r)},function(e){f&&f(e)})}});return o}
 window.google={script:{run:plRun()}};
 var PLBN={ich:'Ishlab chiqarish',tm:'Tayyor mahsulot ombori',xa:'Xomashyo ombori',dr:'Drobilka ombori',all:'Hammasi'};
 document.addEventListener('DOMContentLoaded',function(){if(!localStorage.getItem('pl_pin')||!localStorage.getItem('pl_bolim')){plPinOyna('');return}
@@ -516,7 +516,7 @@ var OFX={xprixod:{g:'x',t:'Prixod',o:'Xomashyo ombori'},xrasxod:{g:'x',t:'Rasxod
 var OFL={prixod:'Tayyor mahsulot: Prixod (tashqaridan)',ichprixod:'Tayyor mahsulot: Prixod (ishlab chiqarishdan)',otgruzka:'Tayyor mahsulot: Otgruzka',tmrasxod:'Tayyor mahsulot: Rasxod',vozvrat:'Tayyor mahsulot: Vozvrat',zakaz:'Tayyor mahsulot: Zakaz',zayavka:'Tayyor mahsulot: Ishlab chiqarishga zayavka',qayta:'Tayyor mahsulot: Qayta ishlash',xprixod:'Xomashyo: Prixod',xrasxod:'Xomashyo: Rasxod',usluga:'Xomashyo: Drobilka usluga',xpdrob:'Xomashyo: Prixod Drobilka',drob:'Drobilka: Drobilkalash'};
 function OG(t){return OFX[t]?OFX[t].g:typeof OFY!='undefined'&&OFY[t]?OFY[t].g:'t'}
 function tdy(){var n=new Date();return n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2)}
-function omRow(){if(OFX[OF])return xRow();if(OFY[OF])return yRow();return OF=='prixod'?{nom:'',miqdor:'',upakdagi:'',upaklar:'',karopkadagi:'',karopkalar:'',narx:''}:{nom:'',qadoqdagi:'',qadoqlar:'',qoshimcha:''}}
+function omRow(){if(OFX[OF])return xRow();if(OFY[OF])return yRow();return OF=='prixod'?{nom:'',miqdor:'',narx:''}:{nom:'',qadoqdagi:'',qadoqlar:'',qoshimcha:''}}
 function omRows(n){var a=[];for(var i=0;i<n;i++)a.push(omRow());return a}
 function omBlank(){if(OFX[OF])return xBlank();if(OFY[OF])return yBlank();var b=OF=='prixod'?{sana:tdy(),kontragent:'',operatsiya:'',valyuta:'',kurs:''}:{sana:tdy(),klient:'',transport:'',haydovchi:'',plomba:'',yuklovchi:''};b.qator=omRows(OQN);return b}
 function omStore(){if(od&&OF)localStorage.setItem('pl_om2_'+OF,JSON.stringify(od))}
@@ -544,10 +544,10 @@ function omRender(){if(OFX[OF])return xRender();if(OFY[OF])return yRender();var 
   ohl('Klient')+ohi('klient','omkl')+ohl('Haydovchi')+ohi('haydovchi','omhy')+
   ohl('Plomba nomeri')+ohi('plomba','')+ohl('Maxsulotni Yuklovda')+ohi('yuklovchi','omyk');
  h+='</div><div class="sst"><div id="oxt" class="oxt"></div><div class="stot" id="osum"></div></div></div>';
- h+='<div class="tw"><table class="ot"><thead><tr><th>№</th>'+(P?'<th class="nm">Tayyor mahsulot nomi</th><th>O\'lchov birligi</th><th>Miqdori</th><th>Upakovkadagi soni</th><th>Upakovkalar soni</th><th>Karopkadagi soni</th><th>Karopkalar soni</th><th>Narxi</th><th>Summasi</th><th>Kontragent</th><th>Valyuta</th><th>Kurs</th><th>Operatsiya</th><th>Natija</th><th>Oxirgi prixod narxi</th>':
+ h+='<div class="tw"><table class="ot"><thead><tr><th>№</th>'+(P?'<th class="nm">Tayyor mahsulot nomi</th><th>O\'lchov birligi</th><th>Miqdori</th><th>Narxi</th><th>Summasi</th><th>Kontragent</th><th>Valyuta</th><th>Kurs</th><th>Operatsiya</th><th>Natija</th><th>Oxirgi prixod narxi</th>':
   '<th class="nm">Tovar nomi</th><th>O\'lchov birligi</th><th>O\'lchami</th><th>Qadoqdagi soni</th><th>Qadoqlar soni</th><th>Jami Soni</th><th>Klient</th><th>Transport Raqami</th><th>Qo\'shimcha Mahsulot</th><th>Ostatka</th><th>Farq</th><th>Natija</th>')+'<th></th></tr></thead><tbody>';
  od.qator.forEach(function(x,i){h+='<tr><td class="rn">'+(i+1)+'</td><td class="nm"><input list="omtl" data-q="'+i+'" data-f="nom" value="'+esc(x.nom)+'" placeholder="Nomi yoki kodi"></td>'+oauto('ol',i);
-  if(P)h+=ocell(i,'miqdor')+ocell(i,'upakdagi')+ocell(i,'upaklar')+ocell(i,'karopkadagi')+ocell(i,'karopkalar')+ocell(i,'narx')+oauto('sm',i)+oauto('pk',i)+oauto('pv',i)+oauto('pu',i)+oauto('po',i)+oauto('nt',i)+oauto('on',i);
+  if(P)h+=ocell(i,'miqdor')+ocell(i,'narx')+oauto('sm',i)+oauto('pk',i)+oauto('pv',i)+oauto('pu',i)+oauto('po',i)+oauto('nt',i)+oauto('on',i);
   else h+=oauto('om',i)+ocell(i,'qadoqdagi')+ocell(i,'qadoqlar')+oauto('jm',i)+oauto('kl',i)+oauto('tp',i)+ocell(i,'qoshimcha')+oauto('os',i)+oauto('fq',i)+oauto('nt',i);
   h+='<td><button class="x" data-xq="'+i+'">×</button></td></tr>'});
  h+='</tbody></table></div><div class="bar"><button class="btn o" id="oaddq">+5 qator</button></div>';
@@ -555,8 +555,8 @@ function omRender(){if(OFX[OF])return xRender();if(OFY[OF])return yRender();var 
  h+=dl('omtl',OL.tovar.map(function(t){return t[0]}))+(P?dl('omk',OL.kontragent):dl('omkl',OL.klient)+dl('omtr',OL.transport)+dl('omhy',OL.haydovchi)+dl('omyk',OL.ishchi));
  $('#m').innerHTML=h;omBind();omUpd()}
 function omCalc(x){if(OFX[OF])return xCalc(x);if(OFY[OF])return yCalc(x);var P=OF=='prixod',N=num,tv=OTM[String(x.nom).trim()],r={tv:tv};
- var any=String(x.nom).trim()!==''||(P?['miqdor','upakdagi','upaklar','karopkadagi','karopkalar','narx']:['qadoqdagi','qadoqlar','qoshimcha']).some(function(k){return N(x[k])!==''});r.any=any;
- if(P){r.sm=tv?(N(x.miqdor)||0)*(N(x.narx)||0):'';var c=(x.nom?1:0)+(tv?2:0)+['miqdor','upakdagi','upaklar','karopkadagi','karopkalar','narx'].filter(function(k){return N(x[k])!==''}).length;
+ var any=String(x.nom).trim()!==''||(P?['miqdor','narx']:['qadoqdagi','qadoqlar','qoshimcha']).some(function(k){return N(x[k])!==''});r.any=any;
+ if(P){r.sm=tv?(N(x.miqdor)||0)*(N(x.narx)||0):'';var c=(x.nom?1:0)+(tv?2:0)+['miqdor','narx'].filter(function(k){return N(x[k])!==''}).length;
   r.x=any&&(!tv||c<5||!(N(x.miqdor)>0))}
  else{var q=N(x.qadoqdagi),l=N(x.qadoqlar),k=N(x.qoshimcha);r.jm=tv?(q||0)*(l||0)+(k||0):'';var o=tv&&OL.ostatka?OL.ostatka[tv[0]]:undefined;r.os=o===undefined?'':o;r.fq=r.os!==''&&r.jm!==''?r.os-r.jm:'';
   r.x=any&&(!tv||!tv[1]||tv[4]===''||!(q>0)||l==='')}
