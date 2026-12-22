@@ -138,6 +138,8 @@ nav .of{font-size:15px;font-weight:700}
 .ot td input{border:0;border-radius:0;font-size:15px;padding:9px 7px;width:100%;min-width:70px;background:transparent}
 .ot td input:focus{background:#eef6ff;outline:2px solid #0a5ea8}
 .ot th.nm,.ot td.nm{min-width:300px}
+.ot.hi td{height:auto;padding:6px 8px;font-size:14px;white-space:nowrap}
+.ot.hi th{white-space:nowrap}
 .ot td.rn{text-align:center;color:#5b6b7b;width:36px;background:#f3f6f9}
 .ot td.au{background:#b6d7a8;padding:0 7px;text-align:center;color:#1c2733;white-space:nowrap}
 .ot td.au.neg{background:#f4cccc;color:#990000;font-weight:700}
@@ -293,8 +295,9 @@ var PLTZ=!localStorage.getItem('pl_bolim')||localStorage.getItem('pl_tz')=='1';
 function bOk(c){return PLB=='all'||PLB==c}function omOk(t){return bOk(PLG[OG(t)])}function omAny(){return bOk('tm')||bOk('xa')||bOk('dr')}
 var navBo=localStorage.getItem('pl_navBo')!=='0',navOp=0,navOm=false,omG=-1,OM=JSON.parse(localStorage.getItem('pl_ombor')||'null');
 function omYukla(){OM=OM||[]}
+var HL=null,navHi=false,HV=null;
 function navR(){var h='<div class="lg"><img src="data:image/png;base64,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" alt="Water tech"></div>';
- if(bOk('ich'))h+='<button data-bo="1" class="bo'+(OF?'':' on')+(navBo?' op':'')+'"><span>Ishlab chiqarish bo\'limi</span><i>&#8250;</i></button>';
+ if(bOk('ich'))h+='<button data-bo="1" class="bo'+(OF||HV?'':' on')+(navBo?' op':'')+'"><span>Ishlab chiqarish bo\'limi</span><i>&#8250;</i></button>';
  if(navBo&&bOk('ich')){h+='<div class="ls">';
  for(var l=1;l<=3;l++){var op=navOp==l;h+='<button data-l="'+l+'" class="ln'+(cur.l==l&&!OF?' on':'')+(op?' op':'')+'"><span>'+l+'-liniya</span><i>&#8250;</i></button>';
   if(op){h+='<div class="vs">';for(var v=1;v<=VAR;v++){var x=load(l,v),dr=x&&(x.mahsulot||x.ogirlik.some(function(a){return a!==''}));
@@ -304,7 +307,34 @@ function navR(){var h='<div class="lg"><img src="data:image/png;base64,iVBORw0KG
  if(navOm&&omAny()){h+='<div class="ls"><div class="nl">Kiritish</div>';
   Object.keys(OFL).forEach(function(t){if(omOk(t))h+='<button data-of="'+t+'" class="ln of'+(OF==t?' on':'')+'"><span>'+OFL[t]+'</span></button>'});
   h+='</div>'}
+ if(PLB=='all'){h+='<button data-bo="3" class="bo'+(HV?' on':'')+(navHi?' op':'')+'"><span>Hisobotlar</span><i>&#8250;</i></button>';
+  if(navHi){h+='<div class="ls">';if(!HL)h+='<div class="nl">Yuklanmoqda...</div>';
+   else HL.forEach(function(o,wi){h+='<div class="nl">'+esc(o.nomi)+'</div>';if(o.xato)h+='<div class="nl">Ochilmadi: '+esc(o.xato)+'</div>';
+    o.t.forEach(function(t){h+='<button data-hw="'+wi+'" data-ht="'+esc(t)+'" class="ln of'+(HV&&HV.w==wi&&HV.t==t?' on':'')+'"><span>'+esc(t)+'</span></button>'})});
+   h+='</div>'}}
  $('#nav').innerHTML=h}
+function hiList(){google.script.run.withSuccessHandler(function(r){HL=r||[];navR()}).withFailureHandler(function(e){HL=[{nomi:'Hisobotlar',t:[],xato:e.message||String(e)}];navR()}).plHisobot()}
+function hiOch(w,t,q,dan){omYop();cur.v=null;d=null;HV={w:w,t:t,q:q||'',dan:dan||0};navR();window.scrollTo(0,0);wait(1);
+ google.script.run.withSuccessHandler(function(r){wait(0);if(!HV||HV.w!=w||HV.t!=t)return;if(!r||r.ok===false){$('#m').innerHTML='<div class="res err">'+esc(r&&r.xato||'Ochilmadi')+'</div>';return}hiRender(r)})
+  .withFailureHandler(function(e){wait(0);$('#m').innerHTML='<div class="res err">Hisobot ochilmadi: '+esc(e.message||e)+'</div>'}).plHisobotOch(w,t,q||'',dan||0)}
+function hiRender(r){var q=HV.q,n=r.rows.length,info;
+ if(q)info=n?n+' ta qator topildi'+(r.kop?' (birinchi 500 tasi ko\'rsatilmoqda)':''):'Hech narsa topilmadi';
+ else info=r.jami?'Jami '+r.jami+' qator, '+(r.dan+1)+'–'+(r.dan+n)+' ko\'rsatilmoqda':'Varaq bo\'sh';
+ var h='<div class="top"><h2 style="margin:0">'+esc(r.nomi)+': '+esc(r.tab)+'</h2></div>'+
+  '<div class="box"><div class="bar" style="margin:0"><input id="hq" placeholder="Qidirish: mahsulot nomi, sana..." value="'+esc(q)+'" style="max-width:360px"><button class="btn" id="hqb">Qidirish</button>'+(q?'<button class="btn o" id="hqx">Tozalash</button>':'')+'<button class="btn o" id="hrf">Yangilash</button></div>'+
+  '<div style="margin-top:8px;color:#5b6b7b;font-size:14px">'+info+'. Faqat ko\'rish uchun, o\'zgartirish eski jadvalning o\'zida qilinadi.</div></div>';
+ h+='<div class="tw"><table class="ot hi"><thead>';
+ r.hdr.forEach(function(row,i){h+='<tr><th>'+(i==r.hdr.length-1?'Qator':'')+'</th>'+row.map(function(x){return '<th>'+esc(x)+'</th>'}).join('')+'</tr>'});
+ h+='</thead><tbody>';
+ r.rows.forEach(function(row){h+='<tr><td class="rn">'+row[0]+'</td>'+row.slice(1).map(function(x){return '<td>'+esc(x)+'</td>'}).join('')+'</tr>'});
+ h+='</tbody></table></div>';
+ if(!q&&r.jami>200){var p=r.dan;h+='<div class="bar" style="margin-top:12px">'+(p>0?'<button class="btn o" data-hp="0">Boshi</button><button class="btn o" data-hp="'+Math.max(0,p-200)+'">‹ Oldingi</button>':'')+
+  (p+200<r.jami?'<button class="btn o" data-hp="'+(p+200)+'">Keyingi ›</button><button class="btn o" data-hp="'+Math.max(0,r.jami-200)+'">Oxiri</button>':'')+'</div>'}
+ var m=$('#m');m.innerHTML=h;m.oninput=null;m.onchange=null;
+ m.onkeydown=function(e){if(e.target.id=='hq'&&e.key=='Enter'){e.preventDefault();hiOch(HV.w,HV.t,e.target.value.trim(),0)}};
+ m.onclick=function(e){var b=e.target.closest('button');if(!b||!HV)return;
+  if(b.id=='hqb')hiOch(HV.w,HV.t,$('#hq').value.trim(),0);else if(b.id=='hqx')hiOch(HV.w,HV.t,'',0);else if(b.id=='hrf')hiOch(HV.w,HV.t,HV.q,HV.dan);
+  else if(b.dataset.hp!=null)hiOch(HV.w,HV.t,'',+b.dataset.hp)}}
 function wait(on){$('#wait').style.display=on?'flex':'none'}
 function today(){var n=new Date();if(n.getHours()<8)n.setDate(n.getDate()-1);return n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2)}
 function smenaNow(){var h=new Date().getHours();return h>=8&&h<20?'1-Den':'2-Noch'}
@@ -523,11 +553,11 @@ function omStore(){if(od&&OF)localStorage.setItem('pl_om2_'+OF,JSON.stringify(od
 function omMap(){OTM={};OKM={};OTU={};((OL&&(OF=='xrasxod'?OL.tovarR:OL.tovar))||[]).forEach(function(t){OTM[t[0]]=t;OTU[String(t[0]).trim().toUpperCase()]=t[0];if(t[2])OKM[t[0]]=t[2]})}
 omMap();
 function omLists(cb){var g=OG(OF);google.script.run.withSuccessHandler(function(r){OLG[g]=r;try{localStorage.setItem(g=='t'?'pl_omL':'pl_omL_'+g,JSON.stringify(r))}catch(e){}if(OG(OF)==g){OL=r;omMap()}cb&&cb()}).withFailureHandler(function(e){cb&&cb(e)}).plOmborRoyxat(g)}
-function omOch(t){if(!omOk(t))return;OF=t;OL=OLG[OG(t)];omMap();localStorage.setItem('pl_of',t);cur.v=null;d=null;navOm=true;if(!OM)omYukla();
+function omOch(t){if(!omOk(t))return;OF=t;HV=null;OL=OLG[OG(t)];omMap();localStorage.setItem('pl_of',t);cur.v=null;d=null;navOm=true;if(!OM)omYukla();
  try{od=JSON.parse(localStorage.getItem('pl_om2_'+t)||'null')}catch(e){od=null}if(!od)od=omBlank();navR();window.scrollTo(0,0);
  if(OL){omRender();omLists(function(e){if(!e&&OF==t){if(OFY[t]&&OFY[t].rr)omRender();else omUpd()}})}
  else{wait(1);omLists(function(e){wait(0);if(e){$('#m').innerHTML='<div class="res err">Ombor ro\'yxatlari yuklanmadi: '+esc(e.message||e)+'</div>';return}if(OF==t)omRender()})}}
-function omYop(){OF=null;localStorage.removeItem('pl_of')}
+function omYop(){OF=null;HV=null;localStorage.removeItem('pl_of')}
 function omPlat(){var k='';(OL&&OL.kurs||[]).forEach(function(x){if(x[0]<=od.sana)k=x[1]});return k}
 function oKodNomi(k){var e=String(k||'').toUpperCase().replace(/\s/g,'');if(!e)return '';for(var p in OKM)if(String(OKM[p]).toUpperCase().replace(/\s/g,'')==e)return p;var a=nk(k),b=nk(k,1);for(p in OKM)if(nk(OKM[p])==a||nk(OKM[p],1)==b)return p;return ''}
 function ohl(lab){return '<div class="sl">'+lab+'</div>'}
@@ -755,7 +785,9 @@ function iUpd(){var xt=iXato(),e=$('#oxt'),a=0,b=0;if(e){e.textContent=xt;e.clas
 function omBind(){var m=$('#m');m.oninput=omInput;m.onchange=omInput;m.onkeydown=function(e){if(e.key=='Enter'&&e.target.dataset.q!=null){e.preventDefault();var n=document.querySelector('[data-q="'+(+e.target.dataset.q+1)+'"][data-f="'+e.target.dataset.f+'"]');if(n)n.focus()}};m.onclick=omClick}
 
 $('#nav').onclick=function(e){var b=e.target.closest('button');if(!b)return;
- if(b.dataset.of){omOch(b.dataset.of)}
+ if(b.dataset.hw!=null){hiOch(+b.dataset.hw,b.dataset.ht,'',0)}
+ else if(b.dataset.of){omOch(b.dataset.of)}
+ else if(b.dataset.bo=='3'){navHi=!navHi;if(navHi&&!HL)hiList();navR()}
  else if(b.dataset.bo=='2'){navOm=!navOm;if(navOm)omYukla();navR()}
  else if(b.dataset.og!=null){var g=+b.dataset.og;omG=omG==g?-1:g;navR()}
  else if(b.dataset.bo){navBo=!navBo;localStorage.setItem('pl_navBo',navBo?'1':'0');navR()}
